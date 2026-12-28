@@ -2,5 +2,10 @@
   "framework": null,
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "public",
-  "functions": { "api/answers.js": { "maxDuration": 15 } }
+  "functions": {
+    "api/answers.js": {
+      "maxDuration": 15
+    }
+  },
+  "cleanUrls": true
 }

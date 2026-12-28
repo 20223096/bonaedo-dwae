@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { RULES, judge, headline } from '../src/rules.mjs';
+import { pages } from '../src/pages.mjs';
+
+const data = JSON.parse(readFileSync(new URL('../data/answers.json', import.meta.url)));
+const ok = s => RULES.map(r => judge(r, s)).filter(j => j.st === 'ok').map(j => j.r.slug).sort();
+
+test('101cm면 한진과 롯데만 남는다', () => assert.deepEqual(ok({ l: 101, a: 25, b: 20, w: 8 }), ['hanjin', 'lotte']));
+test('21kg이면 우체국과 CJ, 책이면 우체국만 남는다', () => {
+  assert.deepEqual(ok({ l: 50, a: 40, b: 30, w: 21 }), ['cj', 'epost']);
+  assert.deepEqual(ok({ l: 50, a: 40, b: 30, w: 21, book: true }), ['epost']);
+});
+test('딱 100cm는 안내가 엇갈리는 곳을 확인 필요로 둔다', () => {
+  const st = Object.fromEntries(RULES.map(r => [r.slug, judge(r, { l: 100, a: 25, b: 20, w: 8 }).st]));
+  assert.equal(st.emart24, 'ask'); assert.equal(st.cj, 'ask'); assert.equal(st.epost, 'ok');
+});
+test('받는 곳이 없으면 그렇게 말한다', () => assert.equal(headline(RULES.map(r => judge(r, { l: 130, a: 80, b: 80, w: 40 }))), '받아 주는 곳이 없어요'));
+test('쪽마다 제목, 설명, 주소가 다르고 공유 이미지가 있다', () => {
+  const all = pages(data);
+  for (const k of ['title', 'desc', 'path', 'og']) assert.equal(new Set(all.map(p => p[k])).size, all.length, k);
+  for (const p of all) assert.ok(existsSync(new URL(`../src/assets/og/${p.og}.png`, import.meta.url)), p.og);
+});
