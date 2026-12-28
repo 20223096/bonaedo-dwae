@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보내도 돼?</title>
+<meta name="description" content="상자 크기와 무게를 넣으면 우체국, CJ, 한진, 롯데, 편의점 택배 중 받아 주는 곳과 줄여야 할 길이를 알려 줍니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a5d0e8,#16384b);--ink:light-dark(#14212a,#eef7fc);--plate:light-dark(#fff,#0c2431);--floor:light-dark(#fff,#0f2a39);--red:light-dark(#b8141f,#ff9a93);--btn:light-dark(#14212a,#f3c98f);--on:light-dark(#fff,#14212a);--line:light-dark(#14212a55,#eef7fc55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}button,input{font:inherit;color:inherit}a{color:inherit;text-underline-offset:3px}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:680px;margin:auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header.w{padding-top:20px}h1{font-size:21px}#say{font-size:clamp(32px,8.4vw,50px);margin:6px 0 2px;min-height:1.1em}#sub{min-height:1.6em}
+#stage{position:relative;height:450px;margin-top:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
+#art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#art text{font:13px "IBM Plex Sans KR",sans-serif;fill:var(--ink)}
+#grab{position:absolute;touch-action:none;background:var(--btn);color:var(--on);width:92px;margin-left:-46px;height:44px;cursor:ns-resize;font-family:"Do Hyeon",sans-serif;font-size:21px;padding:0}
+.plate{position:absolute;right:0;background:var(--plate);border:2px solid var(--ink);border-radius:4px;padding:3px 9px;font-weight:600;font-size:15px;line-height:1.3;transform-origin:0 50%;transition:transform .28s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.plate small{display:block;font-weight:400;font-size:13px}
+.plate.off{transform:rotate(9deg) translateY(9px);border-color:var(--red);color:var(--red)}.plate.off b{text-decoration:line-through}.plate b{font-weight:600}.plate b span{white-space:nowrap}
+</style>
+<header class="w"><h1>보내도 돼?</h1><p id="say" class="big" role="status"></p><p id="sub"></p></header>
+<div class="w"><div id="stage"><svg id="art" aria-hidden="true"></svg><div id="plates"></div><button id="grab" type="button" aria-label="위아래로 끌어 상자의 긴 변 바꾸기"></button></div></div>
+<style>
+.floor{background:var(--floor);padding:16px 0 26px}#undo{width:100%;background:var(--btn);color:var(--on);font-weight:600;font-size:17px;min-height:52px;margin-bottom:16px;padding:8px 14px}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}@media(min-width:600px){.set{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.set label{display:block;font-size:15px}.step{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}.step button{flex:0 0 42px;background:none;font-size:22px;border-radius:0}.step input{flex:1;width:100%;border:0;background:none;text-align:center;font-weight:600;font-size:17px;appearance:textfield;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}.chips button{border:2px solid var(--ink);background:none;padding:4px 12px}
+.book{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.book input{width:22px;height:22px;accent-color:var(--ink)}.fine{font-size:14px}
+</style>
+<section class="floor"><div class="w">
+<button id="undo" type="button" hidden></button>
+<div class="set" id="set"></div>
+<label class="book"><input type="checkbox" id="book">책이나 곡물이에요</label>
+<div class="chips" id="chips"></div><p class="fine">위 물건들의 크기와 무게는 예시예요. 포장한 상자를 재서 바꿔 주세요.</p>
+</div></section>
+<style>
+.res.w{padding-block:28px}.res h2{font-size:28px;margin-bottom:10px}.res ul{list-style:none;margin:0;padding:0}.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-top:2px solid var(--line)}.res li b{font-size:18px;font-weight:600}.res li p{grid-column:1/-1;font-size:15px}.res li span{text-align:right;font-weight:600}.res .no b,.res .no span{color:var(--red)}
+.ai{background:var(--btn);color:var(--on);padding:30px 0}.ai h2{font-size:clamp(28px,7vw,40px);max-width:18em;margin-bottom:12px}.ai p{max-width:42em}#retry{background:none;border:2px solid currentColor;padding:4px 12px;margin-left:6px}.ai a{display:inline-block;padding:8px 14px 8px 0}
+footer.w{padding-block:20px 40px;font-size:14px}
+</style>
+<section class="w res"><h2 id="h"></h2><ul id="list"></ul></section>
+<section class="ai"><div class="w"><h2 id="ft">{{FIND_TITLE}}</h2>
+<p id="fb">{{FIND_BODY}}</p>
+<p><a id="uh" href="{{HEAVY_URL}}" target="_blank" rel="noopener">무거운 택배 답변 원문</a> <a id="uc" href="{{CHEAP_URL}}" target="_blank" rel="noopener">싼 택배 답변 원문</a></p>
+<p class="fine"><span id="live" role="status">{{WEEK}} 측정</span>. 출처: GenRank.com<button id="retry" type="button" hidden>다시 불러오기</button></p></div></section>
+<footer class="w">크기와 무게만 비교한 결과라 실제 접수를 보장하지 않아요. 품목, 물품가액, 지역에 따라 달라지니 예약 화면에서 확인해 주세요. CU 국내택배는 공식 규격을 확인하지 못해 뺐어요. 규격 확인일 2026년 12월 28일.</footer>
+<script>
+let ANS={{DATA}};
+{{FINDING_JS}}
+const RULES=[
+ {id:'gs25_half',n:'GS25 반값',kg:5,sum:80,side:null,src:'https://www.gspostbox.com/service/slow-delivery/covering/contentsid/276/index.do',m:'받는 사람이 GS25에서 찾아가요. 식품, 액체, 유리는 안 받아요.'},
+ {id:'cu_half',n:'CU 반값',kg:5,sum:100,side:null,src:'https://www.cupost.co.kr/postbox/store/general/reservationNote.cupost',m:'받는 사람이 CU에서 찾아가요.'},
+ {id:'emart24_allright',n:'이마트24',kg:20,sum:160,side:100,at:['side'],price:'3,200원',src:'https://emart24.co.kr/service/life/parcel',m:'앱으로 예약할 때 가격이에요. 제주는 3,000원 추가.',ai:'emart24'},
+ {id:'gs25_general',n:'GS25 국내',kg:20,sum:160,side:100,src:'https://www.gspostbox.com/service/national-delivery/covering/contentsid/438/index.do',m:'김치와 반찬은 4~10월에 안 받아요.',ai:'gs25'},
+ {id:'cj_personal',n:'CJ',kg:25,book:20,sum:160,side:100,at:['kg','sum','side'],src:'https://www.cjlogistics.com/ko/support/faq?searchFaqSubCd=D002001',m:'책과 곡물 등은 20kg까지예요.',ai:'cj'},
+ {id:'epost_pickup',n:'우체국',kg:30,sum:160,side:100,src:'https://parcel.epost.go.kr/parcel/use_guide/parcelInfo.html',m:'집으로 가지러 오는 방문접수 기준이에요.',ai:'epost'},
+ {id:'hanjin_general',n:'한진',kg:20,sum:160,side:120,src:'https://www.hanjin.com/kor/CMS/Contents/Contents.do?mCode=MN130',m:'중형 이상은 규격 외 할증이 붙을 수 있어요.',ai:'hanjin'},
+ {id:'lotte_personal',n:'롯데',kg:20,sum:160,side:120,at:['kg','sum'],src:'https://lotteglogis.com/home/customs/faq?tab=0',m:'노트북, 모니터 같은 전자제품은 거절될 수 있어요.',ai:'lotte'}];
+function judge(r,s){
+ const sides=[s.l,s.a,s.b],sum=s.l+s.a+s.b,kg=s.book&&r.book?r.book:r.kg,over=[],ask=[],t=(k,v,lim)=>{if(lim==null)return;if(v>lim)over.push([k,Math.round((v-lim)*10)/10]);else if(v===lim&&r.at?.includes(k))ask.push(k)};
+ t('kg',s.w,kg);t('side',Math.max(...sides),r.side);t('sum',sum,r.sum);
+ return{st:over.length?'over':ask.length?'ask':'ok',over,ask,kg,
+  max:s.w>kg||r.side!=null&&Math.max(s.a,s.b)>r.side?-1:Math.min(r.side??1e9,r.sum-s.a-s.b)};
+}
+{
+const $=i=>document.getElementById(i),MAX=130,F=[['l','긴 변',1,MAX,1,'cm'],['a','둘째 변',1,90,1,'cm'],['b','셋째 변',1,90,1,'cm'],['w','무게',.5,40,.5,'kg']];
+const EX=[['신발 상자',33,20,12,1],['키보드 상자',46,18,6,1.5],['겨울 이불',60,50,45,4],['말아 둔 러그',101,25,20,8],['책 한 상자',40,30,30,21,true]];
+const heard=k=>{const h=ANS.questions.heavy,n=h.counts[k];return n?` 무거운 택배를 물은 AI 답변 ${h.total}편 중 ${n}편에 나왔어요.`:` 무거운 택배를 물은 AI 답변 ${h.total}편에는 없었어요.`};
+let S={l:96,a:25,b:20,w:8,book:false},last=-1,drag=null;
+const ro=(n)=>{const c=n.charCodeAt(n.length-1);return c>=0xac00&&(c-0xac00)%28?'은':'는'};
+$('set').innerHTML=F.map(([k,n,,,,u])=>`<label for="f-${k}">${n} (${u})<span class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="${n} 줄이기">−</button><input id="f-${k}" type="number" inputmode="decimal"><button type="button" data-k="${k}" data-d="1" aria-label="${n} 늘리기">+</button></span></label>`).join('');
+$('chips').innerHTML=EX.map((e,i)=>`<button type="button" data-e="${i}">${e[0]}</button>`).join('');
+$('plates').innerHTML=RULES.map((r,i)=>`<div class="plate" id="p${i}" hidden></div>`).join('');
+const clamp=(k,v)=>{const f=F.find(x=>x[0]===k);return Math.min(f[3],Math.max(f[2],Math.round(v/f[4])*f[4]))};
+function set(p){S={...S,...p};draw();try{localStorage.setItem('box',JSON.stringify(S))}catch(e){}}
+function draw(){
+ const W=$('stage').clientWidth,H=450,base=H-14,K=3.05,y=c=>base-c*K,js=RULES.map(r=>({r,...judge(r,S)})),ok=js.filter(j=>j.st==='ok'),ask=js.filter(j=>j.st==='ask');
+ for(const[k]of F)if(document.activeElement!==$('f-'+k))$('f-'+k).value=S[k];
+ $('book').checked=S.book;
+ $('say').textContent=ok.length?`${ok.length}곳에 보낼 수 있어요`:ask.length?`${ask.length}곳에 물어봐야 해요`:'받아 주는 곳이 없어요';
+ const next=ok.concat(ask).filter(j=>j.max>=S.l).sort((p,q)=>p.max-q.max)[0],nn=next&&js.filter(j=>j.st!=='over'&&j.max===next.max);
+ $('sub').textContent=next?`${Math.round((next.max-S.l+1)*10)/10}cm 더 길어지면 ${nn.map(j=>j.r.n).join(', ')}${ro(nn.at(-1).r.n)} 안 받아요.`:'상자를 줄이거나 화물 택배를 알아보세요.';
+ const hv=js.filter(j=>S.w>j.kg).length;if(hv)$('sub').textContent+=` 무게 때문에 ${hv}곳이 빠졌어요.`;
+ const bw=Math.min(W*.27,Math.max(26,S.a*K)),d=Math.min(W*.09,Math.max(8,S.b*K*.5)),x=46,t=y(S.l),h=S.l*K;let g='';
+ for(let c=0;c<=MAX;c+=10)g+=`<path d="M0 ${y(c)}h${c%50?10:20}" stroke="var(--ink)" stroke-width="2"/>`+(c%50===0&&c?`<text x="0" y="${y(c)-6}">${c}cm</text>`:'');
+ g+=`<path d="M${x} ${t}l${d} ${-d*.6}h${bw}l${-d} ${d*.6}z" fill="#e3b377"/><path d="M${x+bw} ${t}l${d} ${-d*.6}v${h}l${-d} ${d*.6}z" fill="#9a6836"/><rect x="${x}" y="${t}" width="${bw}" height="${h}" fill="#c68d4f"/><path d="M${x+bw/2-7} ${t}h14v${Math.min(h,34)}h-14z" fill="#efd9b0"/>`;
+ if(h>110)g+=`<rect x="${x+bw*.16}" y="${base-64}" width="${bw*.68}" height="40" fill="#fff"/><path d="M${x+bw*.24} ${base-52}h${bw*.5}m${-bw*.5} 9h${bw*.36}m${-bw*.36} 9h${bw*.44}" stroke="#14212a" stroke-width="3"/>`;
+ g+=`<path d="M0 ${base}H${W}" stroke="var(--ink)" stroke-width="4"/>`;
+ const gr=new Map;js.forEach(j=>{if(j.max>0){const m=Math.min(j.max,MAX);gr.set(m,[...(gr.get(m)||[]),j])}});
+ const G=[...gr].sort((p,q)=>p[0]-q[0]),pw=Math.min(230,W*.46),px=W-pw;let floorY=base-12;
+ RULES.forEach((_,i)=>$('p'+i).hidden=i>=G.length);
+ G.forEach(([m,a],i)=>{const e=$('p'+i),off=S.l>m;e.style.width=pw+'px';e.className='plate'+(off?' off':'');
+  e.innerHTML=`<b>${a.map(j=>`<span>${j.r.n}</span>`).join(' · ')}</b><small>${off?`${Math.round((S.l-m)*10)/10}cm 초과`:S.l===m&&a.some(j=>j.st==='ask')?`딱 ${m}cm, 일부는 확인`:`${m}cm까지`}</small>`;
+  const eh=e.offsetHeight,yy=Math.min(y(m)-eh/2,floorY-eh-5);e._y=yy;e._h=eh;floorY=yy});
+ let shift=Math.max(0,4-(G.length?$('p'+(G.length-1))._y:4));
+ for(let i=G.length-1;i>=0&&shift>0;i--){const e=$('p'+i);e._y+=shift;const nx=i?$('p'+(i-1)):null;shift=nx?Math.max(0,e._y+e._h+5-(nx._y+nx._h)-(nx._y+nx._h>e._y?0:0)):0;if(nx&&e._y+e._h+5<=nx._y)shift=0;else if(nx)shift=e._y+e._h+5-nx._y}
+ G.forEach(([m],i)=>{const e=$('p'+i),off=S.l>m;e.style.top=e._y+'px';const lx=x+bw+d+6;
+  g+=`<path d="M${lx} ${y(m)}H${px-16}L${px} ${e._y+e._h/2}" fill="none" stroke="${off?'var(--red)':'var(--ink)'}" stroke-width="2" ${off?'stroke-dasharray="4 5"':''}/>`});
+ $('art').setAttribute('viewBox',`0 0 ${W} ${H}`);$('art').innerHTML=g;
+ $('grab').style.left=x+bw/2+'px';$('grab').style.top=Math.min(H-50,Math.max(0,t-d*.6-49))+'px';$('grab').textContent='↕ '+S.l+'cm';
+ const back=js.filter(j=>j.st==='over'&&j.max>0&&j.max<S.l&&!j.over.some(o=>o[0]==='kg')).sort((p,q)=>q.max-p.max),tm=back[0]?.max,near=back.filter(j=>j.max===tm);
+ $('undo').hidden=!near.length||S.l-tm>12;if(near.length){$('undo').textContent=`긴 변을 ${Math.round((S.l-tm)*10)/10}cm 줄이면 ${near.map(j=>j.r.n).join(', ')}도 보낼 수 있어요`;$('undo').dataset.to=tm}
+ $('h').textContent=`${S.l} × ${S.a} × ${S.b}cm, ${S.w}kg`;
+ const why={kg:v=>`${v}kg 초과`,side:v=>`한 변 ${v}cm 초과`,sum:v=>`세 변 합 ${v}cm 초과`},rk={ok:0,ask:1,over:2};
+ $('list').innerHTML=js.sort((p,q)=>rk[p.st]-rk[q.st]||!!q.r.price-!!p.r.price).map(j=>`<li class="${j.st==='over'?'no':''}"><b>${j.r.n}</b><span>${j.st==='ok'?j.r.price||'규격 안':j.st==='ask'?'딱 한계, 확인 필요':j.over.map(o=>why[o[0]](o[1])).join(', ')}</span><p>${j.r.m}${S.w>10&&j.r.ai?heard(j.r.ai):''} <a href="${j.r.src}" target="_blank" rel="noopener">공식 안내</a></p></li>`).join('');
+ const c=js.filter(j=>j.st==='over').length;if(last>=0&&c>last&&drag)try{navigator.vibrate?.(18)}catch(e){}last=c;
+}
+$('set').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();const k=b.dataset.k,f=F.find(x=>x[0]===k);set({[k]:clamp(k,S[k]+b.dataset.d*f[4])});$('f-'+k).value=S[k]}});
+$('set').addEventListener('input',e=>{const k=e.target.id.slice(2),v=+e.target.value;if(v>0)set({[k]:clamp(k,v)})});
+$('set').addEventListener('focusout',()=>setTimeout(draw));
+$('book').onchange=e=>set({book:e.target.checked});
+$('chips').onclick=e=>{const x=EX[e.target.dataset.e];if(x){set({l:x[1],a:x[2],b:x[3],w:x[4],book:!!x[5]});scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('undo').onclick=e=>set({l:+e.target.dataset.to});
+const G=$('grab');
+G.onpointerdown=e=>{drag=[e.clientY,S.l];G.setPointerCapture(e.pointerId)};
+G.onpointermove=e=>{if(drag)set({l:clamp('l',drag[1]+(drag[0]-e.clientY)/3.05)})};
+G.onpointerup=G.onpointercancel=()=>drag=null;
+G.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();set({l:clamp('l',S.l+d)})}};
+const boot=d=>{let v=d;if(!v)try{v=JSON.parse(localStorage.getItem('box'))}catch(e){}if(v)for(const[k]of F)if(+v[k]>0)S[k]=clamp(k,+v[k]);if(v)S.book=!!v.book;draw()};
+boot();
+async function load(){
+ const L=$('live');$('retry').hidden=true;L.textContent=`${weekText(ANS.week)} 측정, 새 답변이 있는지 확인하고 있어요`;
+ try{
+  const r=await fetch('/api/answers',{signal:AbortSignal.timeout(10000)}),d=await r.json();
+  if(!r.ok||!d.questions)throw Object.assign(new Error(),{empty:r.status===404});
+  ANS=d;const f=finding(d);$('ft').textContent=f.title;$('fb').textContent=f.body;$('uh').href=d.questions.heavy.url;$('uc').href=d.questions.cheap.url;L.textContent=`${weekText(d.week)} 측정`;draw();
+ }catch(e){L.textContent=e.empty?`이번 주 답변이 아직 없어 ${weekText(ANS.week)}에 저장한 답변을 보여 줘요`:`새 답변을 불러오지 못해 ${weekText(ANS.week)}에 저장한 답변을 보여 줘요`;$('retry').hidden=false}
+}
+$('retry').onclick=load;load();
+const sz=new ResizeObserver(draw);sz.observe($('stage'));document.fonts?.ready.then(draw);
+}
+</script></body></html>

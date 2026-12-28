@@ -1,0 +1,37 @@
+{
+  "week": "2026-12-27",
+  "questions": {
+    "heavy": {
+      "slug": "logistics-courier-best-heavy-goods",
+      "text": "무겁고 큰 물건 보내기 좋은 택배 회사 추천해 줘",
+      "url": "https://www.genrank.com/ko-kr/q/logistics-courier-best-heavy-goods",
+      "total": 6,
+      "counts": {
+        "emart24": 0,
+        "gs25": 1,
+        "cu": 1,
+        "cj": 6,
+        "epost": 3,
+        "hanjin": 4,
+        "lotte": 4,
+        "kyungdong": 6
+      }
+    },
+    "cheap": {
+      "slug": "logistics-courier-transactional-convenience-store",
+      "text": "편의점 택배 가격 제일 저렴한 곳 어디야?",
+      "url": "https://www.genrank.com/ko-kr/q/logistics-courier-transactional-convenience-store",
+      "total": 6,
+      "counts": {
+        "emart24": 6,
+        "gs25": 5,
+        "cu": 6,
+        "cj": 0,
+        "epost": 1,
+        "hanjin": 0,
+        "lotte": 1,
+        "kyungdong": 0
+      }
+    }
+  }
+}
