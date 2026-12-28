@@ -14,7 +14,9 @@
         "epost": 3,
         "hanjin": 4,
         "lotte": 4,
-        "kyungdong": 6
+        "kyungdong": 6,
+        "daesin": 4,
+        "logen": 1
       }
     },
     "cheap": {
@@ -30,8 +32,116 @@
         "epost": 1,
         "hanjin": 0,
         "lotte": 1,
-        "kyungdong": 0
+        "kyungdong": 0,
+        "daesin": 0,
+        "logen": 0
       }
     }
-  }
+  },
+  "ais": [
+    {
+      "id": "claude",
+      "order": [
+        "cj",
+        "lotte",
+        "hanjin",
+        "epost",
+        "kyungdong",
+        "daesin"
+      ],
+      "limits": {
+        "epost": 30,
+        "cj": 25,
+        "lotte": 20,
+        "hanjin": 20
+      },
+      "said": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "gemini",
+      "order": [
+        "kyungdong",
+        "daesin",
+        "epost",
+        "cj",
+        "lotte",
+        "hanjin",
+        "cu"
+      ],
+      "limits": {
+        "epost": 30
+      },
+      "said": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "gpt",
+      "order": [
+        "kyungdong",
+        "daesin",
+        "cj"
+      ],
+      "limits": {},
+      "said": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "google",
+      "order": [
+        "kyungdong",
+        "daesin",
+        "cj",
+        "logen"
+      ],
+      "limits": {
+        "cj": 25
+      },
+      "said": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "naver-tab",
+      "order": [
+        "cj",
+        "lotte",
+        "hanjin",
+        "kyungdong"
+      ],
+      "limits": {
+        "cj": 30,
+        "lotte": 30,
+        "hanjin": 30
+      },
+      "said": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "naver-briefing",
+      "order": [
+        "epost",
+        "cj",
+        "hanjin",
+        "lotte",
+        "kyungdong"
+      ],
+      "limits": {
+        "cj": 25
+      },
+      "said": [
+        1,
+        4
+      ]
+    }
+  ]
 }

@@ -22,15 +22,16 @@ button{cursor:pointer;min-height:44px;border:0;border-radius:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header.w{padding-top:20px}h1,.home{font-size:21px}.home a{text-decoration:none;display:inline-block;padding:4px 0}#say{font-size:clamp(32px,8.4vw,50px);margin:6px 0 2px;min-height:1.1em}#sub{min-height:1.6em}
-#stage{position:relative;height:450px;margin-top:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
+header.w{padding-top:20px}h1,.home{font-size:21px}.home a{text-decoration:none;display:inline-block;padding:4px 0}#say{font-size:clamp(30px,8vw,48px);margin:8px 0 6px;min-height:2.2em;text-wrap:balance}@media(min-width:680px){#say{min-height:1.1em}}#sub{font-size:15px}.one{font-weight:600}.stat{font-size:14px;margin-top:4px}#retry{background:none;border:2px solid currentColor;padding:4px 12px;margin-left:8px}
+#stage{position:relative;height:430px;margin-top:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
 #art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#art text{font:13px "IBM Plex Sans KR",sans-serif;fill:var(--ink)}
 #grab{position:absolute;touch-action:none;background:var(--btn);color:var(--on);width:92px;margin-left:-46px;height:44px;cursor:ns-resize;font-family:"Do Hyeon",sans-serif;font-size:21px;padding:0}
-.plate{position:absolute;right:0;background:var(--plate);border:2px solid var(--ink);border-radius:4px;padding:3px 9px;font-weight:600;font-size:15px;line-height:1.3;transform-origin:0 50%;transition:transform .28s cubic-bezier(.3,1.7,.5,1),opacity .2s}
+.plate{position:absolute;right:0;min-height:50px;background:var(--plate);border:2px solid var(--ink);border-radius:4px;padding:3px 9px;font-weight:600;font-size:15px;line-height:1.3;transform-origin:0 50%;transition:transform .28s cubic-bezier(.3,1.7,.5,1),opacity .2s}
 .plate small{display:block;font-weight:400;font-size:13px}
-.plate.off{transform:rotate(9deg) translateY(9px);border-color:var(--red);color:var(--red)}.plate.off b{text-decoration:line-through}.plate b{font-weight:600}.plate b span{white-space:nowrap}
+.plate.off{z-index:1;transform:rotate(4deg) translate(-4px,2px);border-color:var(--red);color:var(--red)}.plate.off b{text-decoration:line-through}.plate b{font-weight:600}.plate b span{white-space:nowrap}
 </style>
-<header class="w">{{HEAD}}<p id="say" class="big" role="status">{{SAY}}</p><p id="sub">{{SUB}}</p></header>
+<header class="w">{{HEAD}}<p class="one">AI가 권한 택배사, 내 상자를 받아 줄까?</p><p id="say" class="big" role="status">{{SAY}}</p><p id="sub">상자를 끌어 보세요. AI는 크기를 듣지 않고 “무겁고 큰 물건”을 보낼 곳만 답했어요.</p>
+<p class="stat"><span id="live" role="status">{{LIVE}}</span> <a id="uh" href="{{HEAVY_URL}}" target="_blank" rel="noopener">답변 원문</a><button id="retry" type="button" hidden>다시 불러오기</button></p></header>
 <div class="w"><div id="stage"><svg id="art" aria-hidden="true"></svg><div id="plates"></div><button id="grab" type="button" aria-label="위아래로 끌어 상자의 긴 변 바꾸기"></button></div></div>
 <style>
 .floor{background:var(--floor);padding:16px 0 26px}#undo{width:100%;background:var(--btn);color:var(--on);font-weight:600;font-size:17px;min-height:52px;margin-bottom:16px;padding:8px 14px}
@@ -38,30 +39,36 @@ header.w{padding-top:20px}h1,.home{font-size:21px}.home a{text-decoration:none;d
 .set label{display:block;font-size:15px}.step{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}.step button{flex:0 0 42px;background:none;font-size:22px;border-radius:0}.step input{flex:1;width:100%;border:0;background:none;text-align:center;font-weight:600;font-size:17px;appearance:textfield;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{appearance:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 6px}.chips button{border:2px solid var(--ink);background:none;padding:4px 12px}
 .book{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px}.book input{width:22px;height:22px;accent-color:var(--ink)}.fine{font-size:14px}
+#keep{border-top:2px solid var(--line);margin-top:18px;padding-top:16px;font-size:15px}#save{border:2px solid var(--ink);background:none;padding:4px 14px;margin-right:8px;font-weight:600}#mine{list-style:none;margin:8px 0 0;padding:0}#mine li{display:flex;align-items:center;gap:8px;border-top:2px solid var(--line)}#mine .go{flex:1;text-align:left;background:none;padding:10px 0;font-weight:600}#mine .go small{display:block;font-weight:400;font-size:14px}#mine .del{background:none;padding:4px 10px;text-decoration:underline}
 </style>
 <section class="floor"><div class="w">
 <button id="undo" type="button" hidden></button>
 <div class="set" id="set"></div>
 <label class="book"><input type="checkbox" id="book">책이나 곡물이에요</label>
-<div class="chips" id="chips"></div><p class="fine">위 물건들의 크기와 무게는 예시예요. 포장한 상자를 재서 바꿔 주세요.</p>
+<div class="chips" id="chips"></div><div id="keep"><button id="save" type="button">이 상자 저장</button> <span id="kept">저장해 두면 {{NEXT}} 새 답변이 나온 뒤에 달라진 결과를 바로 볼 수 있어요.</span><ul id="mine"></ul></div><p class="fine">위 물건들의 크기와 무게는 예시예요. 포장한 상자를 재서 바꿔 주세요.</p>
 </div></section>
 {{EXTRA}}<style>
-.res.w{padding-block:28px}.res h2{font-size:28px;margin-bottom:10px}#share{background:none;border:2px solid var(--ink);padding:4px 14px;margin-bottom:16px}.res ul{list-style:none;margin:0;padding:0}.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-top:2px solid var(--line)}.res li b{font-size:18px;font-weight:600}.res li p{grid-column:1/-1;font-size:15px}.res li span{text-align:right;font-weight:600}.res .no b,.res .no span{color:var(--red)}
-.ai{background:var(--btn);color:var(--on);padding:30px 0}.ai h2{font-size:clamp(28px,7vw,40px);max-width:18em;margin-bottom:12px}.ai p{max-width:42em}#retry{background:none;border:2px solid currentColor;padding:4px 12px;margin-left:6px}.ai a{display:inline-block;padding:8px 14px 8px 0}
+.res.w{padding-block:28px}.res h2{font-size:28px;margin-bottom:10px}#share{background:none;border:2px solid var(--ink);padding:4px 14px;margin-top:14px}.res .lead{margin-bottom:12px}.res ul{list-style:none;margin:0;padding:0}.res li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:13px 0;border-top:2px solid var(--line)}.res li b{font-size:18px;font-weight:600}.res li p{grid-column:1/-1;font-size:15px}.res li span{text-align:right;font-weight:600}.res .no b,.res .no span{color:var(--red)}
+.ai{background:var(--btn);color:var(--on);padding:30px 0}.ai h2{font-size:clamp(28px,7vw,40px);max-width:18em;margin-bottom:12px}.ai p{max-width:42em}#try{background:var(--on);color:var(--btn);font-weight:600;padding:8px 16px;margin:16px 0 20px}#claims{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:15px}#claims th,#claims td{padding:10px 4px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);text-align:center;font-weight:400}#claims th[scope=row]{text-align:left}#claims thead th,#claims .real *{font-weight:600}#claims thead th{border:0}#claims small{opacity:.75}#claims .bad{background:light-dark(#ffb3ac,#b8141f);color:light-dark(#5e0007,#fff);font-weight:600}.ai h3{font:400 22px/1.2 "Do Hyeon",sans-serif;margin:20px 0 4px}#dt{white-space:pre-line}.ai a{display:inline-block;padding:8px 14px 8px 0}
 footer.w{padding-block:20px 40px;font-size:14px}
 </style>
-<section class="w res"><h2 id="h">{{BOX}}</h2><button id="share" type="button">이 상자 링크 보내기</button><ul id="list">{{LIST}}</ul></section>
+<section class="w res"><h2>AI 말대로 보내면</h2><p class="lead"><span id="h">{{BOX}}</span> 상자를 AI가 말한 순서대로 대 봤어요.</p><ul id="follow">{{FOLLOW}}</ul><button id="share" type="button">이 상자 링크 보내기</button></section>
 <section class="ai"><div class="w"><h2 id="ft">{{FIND_TITLE}}</h2>
-<p id="fb">{{FIND_BODY}}</p>
-<p><a id="uh" href="{{HEAVY_URL}}" target="_blank" rel="noopener">무거운 택배 답변 원문</a> <a id="uc" href="{{CHEAP_URL}}" target="_blank" rel="noopener">싼 택배 답변 원문</a></p>
-<p class="fine"><span id="live" role="status">{{WEEK}} 측정</span>. 출처: GenRank.com<button id="retry" type="button" hidden>다시 불러오기</button></p></div></section>
+<p id="fb">{{FIND_BODY}}</p><button id="try" type="button">28kg 상자로 확인하기</button>
+<table id="claims">{{CLAIMS}}</table>
+<p class="fine">AI 답변에서 한 택배사를 두고 말한 무게만 읽었어요. 롯데는 예약 안내에 25kg, 자주 묻는 질문에 20kg이라고 적혀 있어요. 품질이나 판매 순위가 아니에요.</p>
+<p><a href="{{HEAVY_URL}}" target="_blank" rel="noopener">AI 6개의 답변 원문</a> <a id="uc" href="{{CHEAP_URL}}" target="_blank" rel="noopener">편의점 택배 답변 원문</a></p>
+<p class="fine"><span id="wk">{{WEEK}} 측정</span>. 출처: GenRank.com</p>
+<div id="diff"><h3>지난주와 달라진 말</h3><p id="dt">GenRank.com은 매주 일요일에 다시 물어봐요. {{NEXT}} 답변이 나오면 먼저 말한 택배사와 무게 한도가 어떻게 바뀌었는지 여기에 적어요.</p></div></div></section>
+<section class="w res"><h2>이 상자를 받는 곳</h2><p class="lead" id="sum"></p><ul id="list">{{LIST}}</ul></section>
 <style>
 .more{background:var(--floor);padding:26px 0 30px}.more h2{font-size:22px;margin:14px 0 4px}.more nav{display:flex;flex-wrap:wrap;gap:0 18px}.more nav a{padding:9px 0}
 </style>
-<section class="more"><div class="w"><h2>물건별로 보기</h2><nav aria-label="물건별">{{NAV_ITEM}}</nav><h2>택배사별 규격</h2><nav aria-label="택배사별">{{NAV_CARRIER}}</nav><h2>AI 답변에 나온 택배사</h2><nav aria-label="질문별">{{NAV_ASK}}</nav></div></section>
-<footer class="w">크기와 무게만 비교한 결과라 실제 접수를 보장하지 않아요. 품목, 물품가액, 지역에 따라 달라지니 예약 화면에서 확인해 주세요. CU 국내택배는 공식 규격을 확인하지 못해 뺐어요. 규격 확인일 2026년 12월 28일.</footer>
+<section class="more"><div class="w"><h2>AI별로 보기</h2><nav aria-label="AI별">{{NAV_AI}}</nav><h2>물건별로 보기</h2><nav aria-label="물건별">{{NAV_ITEM}}</nav><h2>택배사별 규격</h2><nav aria-label="택배사별">{{NAV_CARRIER}}</nav><h2>AI 답변에 나온 택배사</h2><nav aria-label="질문별">{{NAV_ASK}}</nav></div></section>
+<footer class="w">크기와 무게만 비교한 결과라 실제 접수를 보장하지 않아요. 품목, 물품가액, 지역에 따라 달라지니 예약 화면에서 확인해 주세요. CU 국내택배는 공식 규격을 확인하지 못해 뺐어요. 경동, 대신, 로젠은 정해진 한도를 찾지 못해 문의로 적었어요. 규격 확인일 2026년 12월 28일.</footer>
 <script>
 let ANS={{DATA}};
+const SAVED=ANS;
 const PAGE={{PAGE}};
 {{SHARED_JS}}
 {
@@ -69,36 +76,33 @@ const $=i=>document.getElementById(i),MAX=130,F=[['l','긴 변',1,MAX,1,'cm'],['
 let S={...PAGE.box},last=-1,drag=null;
 $('set').innerHTML=F.map(([k,n,,,,u])=>`<label for="f-${k}">${n} (${u})<span class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="${n} 줄이기">−</button><input id="f-${k}" type="number" inputmode="decimal"><button type="button" data-k="${k}" data-d="1" aria-label="${n} 늘리기">+</button></span></label>`).join('');
 $('chips').innerHTML=ITEMS.map((e,i)=>`<button type="button" data-e="${i}">${e.n}</button>`).join('');
-$('plates').innerHTML=RULES.map((r,i)=>`<div class="plate" id="p${i}" hidden></div>`).join('');
+$('plates').innerHTML=Object.keys(AI).map((r,i)=>`<div class="plate" id="p${i}" hidden></div>`).join('');
 const clamp=(k,v)=>{const f=F.find(x=>x[0]===k);return Math.min(f[3],Math.max(f[2],Math.round(v/f[4])*f[4]))};
 function set(p){S={...S,...p};draw();try{localStorage.setItem('box',JSON.stringify(S))}catch(e){}}
 function draw(){
- const W=$('stage').clientWidth,H=450,base=H-14,K=3.05,y=c=>base-c*K,js=RULES.map(r=>judge(r,S));
+ const W=$('stage').clientWidth,H=430,base=H-14,K=2.9,y=c=>base-c*K,js=RULES.map(r=>judge(r,S)),fs=ANS.ais.map(a=>follow(a,S));
  for(const[k]of F)if(document.activeElement!==$('f-'+k))$('f-'+k).value=S[k];
  $('book').checked=S.book;
- $('say').textContent=headline(js);$('sub').textContent=subline(js,S);
- const bw=Math.min(W*.27,Math.max(26,S.a*K)),d=Math.min(W*.09,Math.max(8,S.b*K*.5)),x=46,t=y(S.l),h=S.l*K;let g='';
+ $('say').textContent=headline(fs);
+ const bw=Math.min(W*.2,Math.max(24,S.a*K)),d=Math.min(W*.08,Math.max(8,S.b*K*.5)),x=46,t=y(S.l),h=S.l*K;let g='';
  for(let c=0;c<=MAX;c+=10)g+=`<path d="M0 ${y(c)}h${c%50?10:20}" stroke="var(--ink)" stroke-width="2"/>`+(c%50===0&&c?`<text x="0" y="${y(c)-6}">${c}cm</text>`:'');
  g+=`<path d="M${x} ${t}l${d} ${-d*.6}h${bw}l${-d} ${d*.6}z" fill="#e3b377"/><path d="M${x+bw} ${t}l${d} ${-d*.6}v${h}l${-d} ${d*.6}z" fill="#9a6836"/><rect x="${x}" y="${t}" width="${bw}" height="${h}" fill="#c68d4f"/><path d="M${x+bw/2-7} ${t}h14v${Math.min(h,34)}h-14z" fill="#efd9b0"/>`;
  if(h>110)g+=`<rect x="${x+bw*.16}" y="${base-64}" width="${bw*.68}" height="40" fill="#fff"/><path d="M${x+bw*.24} ${base-52}h${bw*.5}m${-bw*.5} 9h${bw*.36}m${-bw*.36} 9h${bw*.44}" stroke="#14212a" stroke-width="3"/>`;
  g+=`<path d="M0 ${base}H${W}" stroke="var(--ink)" stroke-width="4"/>`;
- const gr=new Map;js.forEach(j=>{if(j.max>0){const m=Math.min(j.max,MAX);gr.set(m,[...(gr.get(m)||[]),j])}});
- const G=[...gr].sort((p,q)=>p[0]-q[0]),pw=Math.min(230,W*.46),px=W-pw;let floorY=base-12;
- RULES.forEach((_,i)=>$('p'+i).hidden=i>=G.length);
- G.forEach(([m,a],i)=>{const e=$('p'+i),off=S.l>m;e.style.width=pw+'px';e.className='plate'+(off?' off':'');
-  e.innerHTML=`<b>${a.map(j=>`<span>${j.r.n}</span>`).join(' · ')}</b><small>${off?`${Math.round((S.l-m)*10)/10}cm 초과`:S.l===m&&a.some(j=>j.st==='ask')?`딱 ${m}cm, 일부는 확인`:`${m}cm까지`}</small>`;
-  const eh=e.offsetHeight,yy=Math.min(y(m)-eh/2,floorY-eh-5);e._y=yy;e._h=eh;floorY=yy});
- let shift=Math.max(0,4-(G.length?$('p'+(G.length-1))._y:4));
- for(let i=G.length-1;i>=0&&shift>0;i--){const e=$('p'+i);e._y+=shift;const nx=i?$('p'+(i-1)):null;shift=nx?Math.max(0,e._y+e._h+5-(nx._y+nx._h)-(nx._y+nx._h>e._y?0:0)):0;if(nx&&e._y+e._h+5<=nx._y)shift=0;else if(nx)shift=e._y+e._h+5-nx._y}
- G.forEach(([m],i)=>{const e=$('p'+i),off=S.l>m;e.style.top=e._y+'px';const lx=x+bw+d+6;
-  g+=`<path d="M${lx} ${y(m)}H${px-16}L${px} ${e._y+e._h/2}" fill="none" stroke="${off?'var(--red)':'var(--ink)'}" stroke-width="2" ${off?'stroke-dasharray="4 5"':''}/>`});
+ const pw=Math.min(270,W*.53),lims=[...new Set(fs.filter(f=>f.first.j&&f.first.j.max>0).map(f=>Math.min(f.first.j.max,MAX)))];
+ for(const m of lims)g+=`<path d="M${x-8} ${y(m)}H${W-pw-8}" stroke="${S.l>m?'var(--red)':'var(--ink)'}" stroke-width="2" stroke-dasharray="5 5"/>`;
+ const gap=Math.min(62,(base-10)/fs.length);
+ for(let i=0;i<6;i++){const e=$('p'+i),f=fs[i];e.hidden=!f;if(!f)continue;const off=f.first.st==='over';e.style.cssText=`width:${pw}px;top:${4+i*gap}px`;e.className='plate'+(off?' off':'');e.innerHTML=`<b>${AI[f.ai.id]}</b><small>${plateText(f)}</small>`}
  $('art').setAttribute('viewBox',`0 0 ${W} ${H}`);$('art').innerHTML=g;
  $('grab').style.left=x+bw/2+'px';$('grab').style.top=Math.min(H-50,Math.max(0,t-d*.6-49))+'px';$('grab').textContent='↕ '+S.l+'cm';
- const back=js.filter(j=>j.st==='over'&&j.max>0&&j.max<S.l&&!j.over.some(o=>o[0]==='kg')).sort((p,q)=>q.max-p.max),tm=back[0]?.max,near=back.filter(j=>j.max===tm);
- $('undo').hidden=!near.length||S.l-tm>12;if(near.length){$('undo').textContent=`긴 변을 ${Math.round((S.l-tm)*10)/10}cm 줄이면 ${near.map(j=>j.r.n).join(', ')}도 보낼 수 있어요`;$('undo').dataset.to=tm}
+ // AI가 먼저 말한 곳이 모두 확실히 받는 길이까지 줄이는 버튼
+ const bad=fs.filter(f=>f.first.st==='over'&&f.first.j.over.every(o=>o[0]!=='kg')&&f.first.j.max>0);let to=0;
+ if(bad.length)for(let l=Math.ceil(S.l)-1;l>0&&S.l-l<=30;l--)if(bad.every(f=>judge(f.first.r,{...S,l}).st==='ok')){to=l;break}
+ $('undo').hidden=!to;if(to){$('undo').textContent=`긴 변을 ${Math.round((S.l-to)*10)/10}cm 줄이면 퇴짜 ${bad.length}개가 모두 풀려요`;$('undo').dataset.to=to}
  $('h').textContent=`${S.l} × ${S.a} × ${S.b}cm, ${S.w}kg`;
- $('list').innerHTML=listHtml(js,S,ANS);
- const c=js.filter(j=>j.st==='over').length;if(last>=0&&c>last&&drag)try{navigator.vibrate?.(18)}catch(e){}last=c;
+ $('list').innerHTML=listHtml(js,S,ANS);$('follow').innerHTML=followHtml(fs,ANS.questions.heavy.url);
+ const ok=js.filter(j=>j.st==='ok').length;$('sum').textContent=`택배 서비스 8곳 중 ${ok}곳이 규격 안이에요. AI가 말하지 않은 곳도 함께 봤어요.`;
+ const c=fs.filter(f=>f.first.st==='over').length;if(last>=0&&c>last&&drag)try{navigator.vibrate?.(18)}catch(e){}last=c;
 }
 $('set').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.preventDefault();const k=b.dataset.k,f=F.find(x=>x[0]===k);set({[k]:clamp(k,S[k]+b.dataset.d*f[4])});$('f-'+k).value=S[k]}});
 $('set').addEventListener('input',e=>{const k=e.target.id.slice(2),v=+e.target.value;if(v>0)set({[k]:clamp(k,v)})});
@@ -108,7 +112,7 @@ $('chips').onclick=e=>{const x=ITEMS[e.target.dataset.e];if(x){set({l:x.l,a:x.a,
 $('undo').onclick=e=>set({l:+e.target.dataset.to});
 const G=$('grab');
 G.onpointerdown=e=>{drag=[e.clientY,S.l];G.setPointerCapture(e.pointerId)};
-G.onpointermove=e=>{if(drag)set({l:clamp('l',drag[1]+(drag[0]-e.clientY)/3.05)})};
+G.onpointermove=e=>{if(drag)set({l:clamp('l',drag[1]+(drag[0]-e.clientY)/2.9)})};
 G.onpointerup=G.onpointercancel=()=>drag=null;
 G.onkeydown=e=>{const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();set({l:clamp('l',S.l+d)})}};
 const boot=()=>{
@@ -121,14 +125,33 @@ $('share').onclick=async()=>{const b=$('share'),url=`${location.origin}/?box=${[
  try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'보내도 돼?',text:`${S.l}×${S.a}×${S.b}cm, ${S.w}kg 상자, ${$('say').textContent}`,url});else{await navigator.clipboard.writeText(url);b.textContent='링크를 복사했어요';setTimeout(()=>b.textContent='이 상자 링크 보내기',2000)}}
  catch(e){if(e.name!=='AbortError')b.textContent='복사하지 못했어요. 주소창 링크를 써 주세요'}};
 boot();
+// 저장한 상자: 이 기기에만 남고, 주가 바뀌면 그때와 지금의 퇴짜 수를 비교한다
+const no=s=>ANS.ais.map(a=>follow(a,s)).filter(f=>f.first.st==='over').length;
+const mine=()=>{try{const v=JSON.parse(localStorage.getItem('mine'));return Array.isArray(v)?v.filter(x=>x&&x.s&&['l','a','b','w'].every(k=>x.s[k]>0)):[]}catch(e){return[]}};
+const keep=v=>{try{localStorage.setItem('mine',JSON.stringify(v))}catch(e){$('kept').textContent='이 브라우저에서는 저장할 수 없어요. 링크로 보내 두세요.'}list()};
+function list(){const m=mine();$('mine').innerHTML=m.map((x,i)=>{const n=no(x.s),d=x.week!==ANS.week;return `<li><button type="button" class="go" data-i="${i}">${[x.s.l,x.s.a,x.s.b].map(Number).join(' × ')}cm, ${+x.s.w}kg<small>${d?`${esc(weekText(String(x.week)))}에는 ${+x.no}개, 이번 주는 ${n}개 퇴짜`:`이번 주 AI ${n}개 퇴짜`}</small></button><button type="button" class="del" data-x="${i}">지우기</button></li>`}).join('');
+ if(m.length)$('kept').textContent=`${nextText(ANS.week)} 새 답변이 나오면 달라진 결과를 여기서 확인하세요.`}
+$('save').onclick=()=>{const m=mine().filter(x=>!['l','a','b','w','book'].every(k=>x.s[k]==S[k]));keep([{s:S,no:no(S),week:ANS.week},...m].slice(0,8))};
+$('mine').onclick=e=>{const g=e.target.closest('.go'),m=mine();if(g){set(m[g.dataset.i].s);scrollTo({top:0})}else if(e.target.dataset.x)keep(m.filter((_,i)=>i!=e.target.dataset.x))};
+$('try').onclick=()=>{set({l:50,a:40,b:30,w:28,book:false});scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 async function load(){
- const L=$('live');$('retry').hidden=true;L.textContent=`${weekText(ANS.week)} 측정, 새 답변이 있는지 확인하고 있어요`;
+ const L=$('live'),w=()=>weekText(ANS.week),t=new URLSearchParams(location.search).get('test');
+ $('retry').hidden=true;L.textContent=STATUS.loading(w());
+ const slow=setTimeout(()=>L.textContent=STATUS.slow(w()),3000);
  try{
-  const r=await fetch('/api/answers',{signal:AbortSignal.timeout(10000)}),d=await r.json();
-  if(!r.ok||!d.questions)throw Object.assign(new Error(),{empty:r.status===404});
-  ANS=d;const f=finding(d);$('ft').textContent=f.title;$('fb').textContent=f.body;$('uh').href=d.questions.heavy.url;$('uc').href=d.questions.cheap.url;if($('extra'))$('extra').innerHTML=extraHtml(PAGE,d,weekText(d.week));L.textContent=`${weekText(d.week)} 측정`;draw();
- }catch(e){L.textContent=e.empty?`이번 주 답변이 아직 없어 ${weekText(ANS.week)}에 저장한 답변을 보여 줘요`:`새 답변을 불러오지 못해 ${weekText(ANS.week)}에 저장한 답변을 보여 줘요`;$('retry').hidden=false}
+  if(t==='slow')await new Promise(r=>setTimeout(r,6000));
+  if(t==='error'||t==='empty')throw Object.assign(new Error(),{empty:t==='empty'});
+  const r=await fetch('/api/answers',{signal:AbortSignal.timeout(12000)}),d=await r.json();
+  if(!r.ok||!d.ais?.length)throw Object.assign(new Error(),{empty:r.status===404});
+  ANS=d;const f=finding(d);$('ft').textContent=f.title;$('fb').textContent=f.body;$('claims').innerHTML=claimsHtml(d);$('uh').href=d.questions.heavy.url;$('uc').href=d.questions.cheap.url;$('wk').textContent=`${w()} 측정`;
+  if($('extra'))$('extra').innerHTML=extraHtml(PAGE,d,w());
+  const prev=d.week!==SAVED.week?SAVED:SAVED.previous,c=changes(prev,d);
+  if(prev)$('dt').textContent=c.length?c.join('\n'):`${weekText(prev.week)}과 비교해 먼저 말한 택배사와 무게 한도가 바뀐 AI가 없어요. 다음 답변은 ${nextText(d.week)}에 나와요.`;
+  L.textContent=STATUS.ok(w());draw();list();
+ }catch(e){L.textContent=STATUS[e.empty?'empty':'error'](w());$('retry').hidden=false}
+ finally{clearTimeout(slow)}
 }
+list();
 $('retry').onclick=load;load();
 const sz=new ResizeObserver(draw);sz.observe($('stage'));document.fonts?.ready.then(draw);
 }
