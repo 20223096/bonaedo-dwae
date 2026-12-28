@@ -31,3 +31,13 @@ test('쪽마다 제목, 설명, 주소가 다르고 공유 이미지가 있다',
   for (const k of ['title', 'desc', 'path', 'og']) assert.equal(new Set(all.map(p => p[k])).size, all.length, k);
   for (const p of all) assert.ok(existsSync(new URL(`../src/assets/og/${p.og}.png`, import.meta.url)), p.og);
 });
+test('AI가 단 출처의 숫자가 답과 다르면 따라가 보여 준다', async () => {
+  const { trail, finding, trailHtml } = await import('../src/finding.mjs');
+  const t = trail(data);
+  assert.equal(t.a.id, 'naver-tab');
+  assert.deepEqual(t.diff.map(x => [x.k, x.said, t.src.limits[x.k]]), [['cj', 30, 25], ['hanjin', 30, 20]]);
+  assert.match(finding(data).title, /출처에는 25kg/);
+  const no = { ...data, ais: data.ais.map(a => ({ ...a, cites: [] })) };
+  assert.equal(trail(no), null); assert.equal(trailHtml(no), '');
+  assert.match(finding(no).title, /공식 한도는 20kg/);
+});

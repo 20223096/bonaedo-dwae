@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises';
-import { RULES, judge, follow, headline, followHtml, listHtml, extraHtml, esc } from '../src/rules.mjs';
-import { finding, weekText, nextText, claimsHtml, STATUS } from '../src/finding.mjs';
+import { RULES, judge, follow, headline, followHtml, goHtml, listHtml, extraHtml, esc } from '../src/rules.mjs';
+import { finding, weekText, nextText, claimsHtml, trailHtml, trailNote, STATUS } from '../src/finding.mjs';
 import { pages } from '../src/pages.mjs';
 const at = p => new URL(`../${p}`, import.meta.url), read = p => readFile(at(p), 'utf8');
 const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -21,7 +21,7 @@ for (const p of all) {
   const values = {
     TITLE: esc(p.title), DESC: esc(p.desc), URL: site + p.path, OG: `${site}/og/${p.og}.png`,
     HEAD: p.kind === 'home' ? `<h1>${p.h1}</h1>` : `<p class="big home"><a href="/">보내도 돼?</a></p><h1>${esc(p.h1)}</h1>`,
-    SAY: headline(fs), FOLLOW: followHtml(fs, url), CLAIMS: claimsHtml(data), NEXT: nextText(data.week), LIVE: STATUS.ok(weekText(data.week)), NAV_AI: nav('ai'), BOX: `${p.box.l} × ${p.box.a} × ${p.box.b}cm, ${p.box.w}kg`, LIST: listHtml(js, p.box, data),
+    SAY: headline(fs), FOLLOW: followHtml(fs, url), CLAIMS: claimsHtml(data), TRAIL: trailHtml(data), TRAIL_NOTE: trailNote(data), GO: goHtml(js), NEXT: nextText(data.week), LIVE: STATUS.ok(weekText(data.week)), NAV_AI: nav('ai'), BOX: `${p.box.l} × ${p.box.a} × ${p.box.b}cm, ${p.box.w}kg`, LIST: listHtml(js, p.box, data),
     EXTRA: extra ? `<style>.extra.w{padding-block:26px 6px}.extra h2{font-size:28px;margin-bottom:12px}.extra p{margin-bottom:8px}.extra dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}.extra dt{font-size:15px}.extra dd{margin:0;font:400 34px/1.1 "Do Hyeon",sans-serif}.extra ol{list-style:none;margin:14px 0;padding:0}.extra li{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:36px}.extra i{height:18px;background:#c68d4f}.extra li b{text-align:right}</style><section class="w extra" id="extra">${extra}</section>` : '',
     FIND_TITLE: esc(f.title), FIND_BODY: esc(f.body), WEEK: esc(weekText(data.week)),
     HEAVY_URL: esc(data.questions.heavy.url), CHEAP_URL: esc(data.questions.cheap.url),

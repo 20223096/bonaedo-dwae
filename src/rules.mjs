@@ -35,6 +35,9 @@ export function topic(word) { const c = word.charCodeAt(word.length - 1); return
 export const AI = { claude: 'Claude', gemini: 'Gemini', gpt: 'GPT', google: '구글 AI 개요', 'naver-tab': '네이버 AI탭', 'naver-briefing': '네이버 AI 브리핑' };
 const NAME = { cj: 'CJ', epost: '우체국', hanjin: '한진', lotte: '롯데', kyungdong: '경동', daesin: '대신', logen: '로젠', emart24: '이마트24', gs25: 'GS25', cu: 'CU' };
 export const nameOf = k => NAME[k];
+// 경동택배 자주 묻는 질문: 20kg이나 한 변 1m를 넘어 다른 택배사가 못 나르는 물건이 경동으로 넘어온다. 최대 한도는 적혀 있지 않다.
+const CARGO = 'https://kdexp.com/cs/faq.do';
+const big = s => s.w > 20 || Math.max(s.l, s.a, s.b) > 100;
 export const subj = w => w + (topic(w) === '은' ? '이' : '가');
 export const ruleOf = k => RULES.find(r => r.ai === k);
 const WHY = { kg: v => `${v}kg 초과`, side: v => `긴 변 ${v}cm 초과`, sum: v => `세 변 합 ${v}cm 초과` };
@@ -42,7 +45,7 @@ const WHY = { kg: v => `${v}kg 초과`, side: v => `긴 변 ${v}cm 초과`, sum:
 // AI가 말한 순서대로 내 상자를 대 본다. 규격을 확인하지 못한 화물택배는 통과로 세지 않는다.
 export function follow(ai, s) {
   const steps = ai.order.map(k => { const r = ruleOf(k), j = r && judge(r, s); return { k, r, j, st: j ? j.st : 'free' }; });
-  return { ai, first: steps[0], steps, next: steps.find(x => x.st === 'ok') };
+  return { ai, s, first: steps[0], steps, next: steps.find(x => x.st === 'ok') };
 }
 export function headline(fs) {
   const no = fs.filter(f => f.first.st === 'over').length;
@@ -50,20 +53,25 @@ export function headline(fs) {
 }
 export function plateText(f) {
   const { first: x } = f, n = NAME[x.k], said = f.ai.limits[x.k];
-  if (x.st === 'free') return `${n}부터, 규격은 문의`;
+  if (x.st === 'free') return `${n}부터, ${big(f.s) ? '화물로 접수' : '요금 문의'}`;
   if (x.st === 'ask') return `${n}부터, 딱 한계`;
   if (x.st === 'ok') return `${n}부터, 받아요`;
   const [k, v] = x.j.over[0];
   return k === 'kg' && said > x.j.kg ? `${n} ${said}kg? 공식은 ${x.j.kg}kg` : `${n}부터, ${WHY[k](v)}`;
 }
+// 지금 보낼 수 있는 곳을 첫 화면에서 바로 여는 버튼
+export function goHtml(js) {
+  const ok = js.filter(j => j.st === 'ok');
+  return ok.length ? ok.map(j => `<a href="${j.r.src}" target="_blank" rel="noopener">${j.r.n}</a>`).join('') : `<a href="${CARGO}" target="_blank" rel="noopener">경동 화물 안내</a>`;
+}
 export function followHtml(fs, url) {
   return fs.map(f => {
     const { first: x, next } = f, n = NAME[x.k];
     const tell = x.st === 'over' ? `${n}부터 말했지만 ${x.j.over.map(o => WHY[o[0]](o[1])).join(', ')}예요. ${next ? `뒤에 말한 곳 중 ${subj(NAME[next.k])} 받아요.` : '뒤에 말한 곳 중에도 규격 안이라고 확인된 곳이 없어요.'}`
-      : x.st === 'free' ? `${n}부터 말했어요. 화물택배라 정해진 한도를 찾지 못했으니 전화로 물어보세요.${next ? ` 규격이 확인된 곳 중에서는 ${subj(NAME[next.k])} 받아요.` : ''}`
+      : x.st === 'free' ? `${n}부터 말했어요. ${x.k === 'kyungdong' ? (big(f.s) ? '경동은 20kg이나 1m를 넘어 다른 택배사가 못 나르는 물건을 화물로 받는다고 안내해요. 요금은 물어보세요.' : '화물택배라 이 크기면 일반 택배와 요금을 견줘 보세요.') : '정해진 한도를 찾지 못했으니 전화로 물어보세요.'}${next ? ` 규격이 확인된 곳 중에서는 ${subj(NAME[next.k])} 받아요.` : ''}`
       : x.st === 'ask' ? `${n}부터 말했어요. 한계에 걸친 상자라 접수 전에 확인해야 해요.` : `${n}부터 말했고, 이 상자를 받아요.`;
     const to = x.st === 'ok' ? x : next;
-    return `<li class="${x.st === 'over' ? 'no' : ''}"><b><a href="/ai/${f.ai.id}">${AI[f.ai.id]}</a></b><span>${{ over: '퇴짜', free: '문의', ask: '확인', ok: '받아요' }[x.st]}</span><p>${tell} ${to ? `<a href="${to.r.src}" target="_blank" rel="noopener">${NAME[to.k]} 접수 안내</a> ` : ''}<a href="${esc(url)}" target="_blank" rel="noopener">답변 원문</a></p></li>`;
+    return `<li class="${x.st === 'over' ? 'no' : ''}"><b><a href="/ai/${f.ai.id}">${AI[f.ai.id]}</a></b><span>${{ over: '퇴짜', free: '화물', ask: '확인', ok: '받아요' }[x.st]}</span><p>${tell} ${to ? `<a href="${to.r.src}" target="_blank" rel="noopener">${NAME[to.k]} 접수 안내</a> ` : ''}${x.k === 'kyungdong' ? `<a href="${CARGO}" target="_blank" rel="noopener">경동 안내</a> ` : ''}<a href="${esc(url)}" target="_blank" rel="noopener">답변 원문</a></p></li>`;
   }).join('');
 }
 export function listHtml(js, s, ans) {
